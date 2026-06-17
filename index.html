@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPG Database Manager - Gestor de Bases de Datos para RPG</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>⚔️ RPG Database Manager</h1>
+                <p class="subtitle">Gestor de Bases de Datos para Videojuegos RPG</p>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs-nav">
+            <button class="tab-btn active" data-tab="module-1">
+                <span class="tab-icon">🔥</span>
+                <span class="tab-text">Tipos de Daño</span>
+            </button>
+            <button class="tab-btn" data-tab="module-2">
+                <span class="tab-icon">🛡️</span>
+                <span class="tab-text">Ítems Base</span>
+            </button>
+            <button class="tab-btn" data-tab="module-3">
+                <span class="tab-icon">✨</span>
+                <span class="tab-text">Calidades</span>
+            </button>
+            <button class="tab-btn" data-tab="module-4">
+                <span class="tab-icon">⚡</span>
+                <span class="tab-text">Ítems Finales</span>
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- MODULE 1: DAMAGE TYPES -->
+            <section id="module-1" class="module active">
+                <div class="module-header">
+                    <h2>Gestor de Tipos de Daño</h2>
+                    <p>Define los tipos de daño disponibles en tu juego (Fuego, Físico, Veneno, etc.)</p>
+                </div>
+
+                <div class="module-content">
+                    <!-- Add New Damage Type -->
+                    <div class="section">
+                        <h3>Agregar Nuevo Tipo de Daño</h3>
+                        <div class="form-group">
+                            <input type="text" id="damageTypeName" placeholder="Nombre del tipo de daño (ej. Fuego, Físico, Veneno)">
+                            <button class="btn btn-primary" onclick="app.addDamageType()">Agregar Tipo de Daño</button>
+                        </div>
+                    </div>
+
+                    <!-- Damage Types List -->
+                    <div class="section">
+                        <h3>Tipos de Daño Registrados</h3>
+                        <div id="damageTypesList" class="items-list">
+                            <p class="empty-state">No hay tipos de daño registrados. Crea uno para comenzar.</p>
+                        </div>
+                    </div>
+
+                    <!-- Export/Import Section -->
+                    <div class="section export-import">
+                        <h3>Importar / Exportar</h3>
+                        <div class="button-group">
+                            <button class="btn btn-success" onclick="app.exportDamageTypes()">📥 Exportar a XML</button>
+                            <button class="btn btn-info" onclick="document.getElementById('damageTypeFile').click()">📤 Cargar XML</button>
+                            <input type="file" id="damageTypeFile" accept=".xml" style="display:none;" onchange="app.importDamageTypes(event)">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MODULE 2: BASE ITEMS -->
+            <section id="module-2" class="module">
+                <div class="module-header">
+                    <h2>Creador de Ítems Base (Plantillas)</h2>
+                    <p>Define las plantillas o formas base de los objetos que heredarán los ítems individuales</p>
+                </div>
+
+                <div class="module-content">
+                    <!-- Add New Base Item -->
+                    <div class="section">
+                        <h3>Crear Nueva Plantilla de Ítem</h3>
+                        <form id="baseItemForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>ID Único *</label>
+                                    <input type="text" id="baseItemId" placeholder="ej. item_001" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Nombre *</label>
+                                    <input type="text" id="baseItemName" placeholder="ej. Espada de Madera" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tipo de Ítem *</label>
+                                    <select id="baseItemType" required onchange="app.updateItemTypeFields()">
+                                        <option value="">Selecciona un tipo...</option>
+                                        <option value="Arma">Arma</option>
+                                        <option value="Equipable">Equipable</option>
+                                        <option value="Usable">Usable</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Descripción</label>
+                                <textarea id="baseItemDescription" placeholder="Descripción del ítem..."></textarea>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>HP (Puntos de Vida)</label>
+                                    <input type="number" id="baseItemHP" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>Durabilidad</label>
+                                    <input type="number" id="baseItemDurability" placeholder="0" min="0">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Dado de Defensa</label>
+                                    <input type="text" id="baseItemDefenseDice" placeholder="ej. 1d4, 2d6" pattern="^\d+d\d+$|^$">
+                                    <small>Formato: XdX (ej. 1d4, 2d6)</small>
+                                </div>
+                                <div class="form-group" id="attackDiceGroup" style="display:none;">
+                                    <label>Dado de Ataque (Armas)</label>
+                                    <input type="text" id="baseItemAttackDice" placeholder="ej. 1d8, 2d6" pattern="^\d+d\d+$|^$">
+                                    <small>Formato: XdX (ej. 1d8, 2d6)</small>
+                                </div>
+                            </div>
+
+                            <div class="form-group" id="extraEffectsGroup" style="display:none;">
+                                <label>Efectos Extra (Armas)</label>
+                                <textarea id="baseItemExtraEffects" placeholder="Efectos especiales del arma..."></textarea>
+                            </div>
+
+                            <!-- Dynamic Damage Modifiers -->
+                            <div class="section">
+                                <h4>Modificadores de Daño</h4>
+                                <div id="damageModifiersContainer">
+                                    <p class="empty-state">Carga tipos de daño primero en el Módulo 1</p>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn btn-primary" onclick="app.addBaseItem()">Crear Plantilla</button>
+                        </form>
+                    </div>
+
+                    <!-- Base Items List -->
+                    <div class="section">
+                        <h3>Plantillas de Ítems Registradas</h3>
+                        <div id="baseItemsList" class="items-list">
+                            <p class="empty-state">No hay plantillas registradas. Crea una para comenzar.</p>
+                        </div>
+                    </div>
+
+                    <!-- Export/Import Section -->
+                    <div class="section export-import">
+                        <h3>Importar / Exportar</h3>
+                        <div class="button-group">
+                            <button class="btn btn-success" onclick="app.exportBaseItems()">📥 Exportar a XML</button>
+                            <button class="btn btn-info" onclick="document.getElementById('baseItemFile').click()">📤 Cargar XML</button>
+                            <input type="file" id="baseItemFile" accept=".xml" style="display:none;" onchange="app.importBaseItems(event)">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MODULE 3: QUALITIES & SCALING -->
+            <section id="module-3" class="module">
+                <div class="module-header">
+                    <h2>Configurador de Calidades y Escalado</h2>
+                    <p>Define cómo las calidades afectan a las estadísticas de los ítems</p>
+                </div>
+
+                <div class="module-content">
+                    <!-- Add New Quality -->
+                    <div class="section">
+                        <h3>Crear Nueva Calidad</h3>
+                        <form id="qualityForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>ID de Calidad *</label>
+                                    <input type="text" id="qualityId" placeholder="ej. rare" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Nombre de Calidad *</label>
+                                    <input type="text" id="qualityName" placeholder="ej. Raro" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Multiplicador HP (%)</label>
+                                    <input type="number" id="qualityHPMultiplier" placeholder="100" value="100" min="0" step="0.1">
+                                </div>
+                                <div class="form-group">
+                                    <label>Multiplicador Defensa (%)</label>
+                                    <input type="number" id="qualityDefenseMultiplier" placeholder="100" value="100" min="0" step="0.1">
+                                </div>
+                                <div class="form-group">
+                                    <label>Multiplicador Ataque (%)</label>
+                                    <input type="number" id="qualityAttackMultiplier" placeholder="100" value="100" min="0" step="0.1">
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn btn-primary" onclick="app.addQuality()">Crear Calidad</button>
+                        </form>
+                    </div>
+
+                    <!-- Qualities List -->
+                    <div class="section">
+                        <h3>Calidades Registradas</h3>
+                        <div id="qualitiesList" class="items-list">
+                            <p class="empty-state">No hay calidades registradas. Crea una para comenzar.</p>
+                        </div>
+                    </div>
+
+                    <!-- Quality Rules by Item Type -->
+                    <div class="section">
+                        <h3>Reglas Globales por Tipo de Objeto</h3>
+                        <div id="globalRulesContainer">
+                            <p class="empty-state">Crea calidades primero para definir reglas globales</p>
+                        </div>
+                    </div>
+
+                    <!-- Quality Rules by Base Item -->
+                    <div class="section">
+                        <h3>Reglas Específicas por Ítem Base (Prioridad Alta)</h3>
+                        <div id="itemSpecificRulesContainer">
+                            <p class="empty-state">Carga ítems base primero para definir reglas específicas</p>
+                        </div>
+                    </div>
+
+                    <!-- Export/Import Section -->
+                    <div class="section export-import">
+                        <h3>Importar / Exportar</h3>
+                        <div class="button-group">
+                            <button class="btn btn-success" onclick="app.exportQualities()">📥 Exportar a XML</button>
+                            <button class="btn btn-info" onclick="document.getElementById('qualityFile').click()">📤 Cargar XML</button>
+                            <input type="file" id="qualityFile" accept=".xml" style="display:none;" onchange="app.importQualities(event)">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MODULE 4: FINAL ITEMS -->
+            <section id="module-4" class="module">
+                <div class="module-header">
+                    <h2>Creador de Ítems Finales (Instanciados)</h2>
+                    <p>Ensambla los ítems finales combinando plantillas con calidades</p>
+                </div>
+
+                <div class="module-content">
+                    <!-- Create Final Item -->
+                    <div class="section">
+                        <h3>Crear Ítem Final</h3>
+                        <form id="finalItemForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>ID Único *</label>
+                                    <input type="text" id="finalItemId" placeholder="ej. final_item_001" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Nombre Final *</label>
+                                    <input type="text" id="finalItemName" placeholder="Nombre del ítem final" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Ítem Base *</label>
+                                    <select id="finalItemBase" required onchange="app.loadBaseItemData()">
+                                        <option value="">Selecciona una plantilla...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Calidad *</label>
+                                    <select id="finalItemQuality" required onchange="app.applyQualityModifiers()">
+                                        <option value="">Selecciona una calidad...</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Descripción Adicional</label>
+                                <textarea id="finalItemDescription" placeholder="Descripción adicional del ítem..."></textarea>
+                            </div>
+
+                            <!-- Inherited Properties (Display) -->
+                            <div class="section">
+                                <h4>Propiedades Heredadas (Auto-completadas)</h4>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>HP Total</label>
+                                        <input type="number" id="finalItemHP" readonly placeholder="0" min="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Durabilidad</label>
+                                        <input type="number" id="finalItemDurability" readonly placeholder="0" min="0">
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Dado de Defensa</label>
+                                        <input type="text" id="finalItemDefenseDice" readonly placeholder="1d4">
+                                    </div>
+                                    <div class="form-group" id="finalAttackDiceGroup" style="display:none;">
+                                        <label>Dado de Ataque</label>
+                                        <input type="text" id="finalItemAttackDice" readonly placeholder="1d8">
+                                    </div>
+                                </div>
+
+                                <!-- Dynamic Damage Display -->
+                                <div id="finalDamageDisplay" class="damage-display">
+                                </div>
+                            </div>
+
+                            <!-- Additional Modifiers -->
+                            <div class="section">
+                                <h4>Modificadores Adicionales Manuales</h4>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>HP Adicional</label>
+                                        <input type="number" id="finalItemAdditionalHP" placeholder="0" min="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Durabilidad Adicional</label>
+                                        <input type="number" id="finalItemAdditionalDurability" placeholder="0" min="0">
+                                    </div>
+                                </div>
+
+                                <div id="additionalDamageModifiersContainer">
+                                    <p class="empty-state">Carga tipos de daño primero en el Módulo 1</p>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn btn-primary" onclick="app.addFinalItem()">Crear Ítem Final</button>
+                        </form>
+                    </div>
+
+                    <!-- Final Items List -->
+                    <div class="section">
+                        <h3>Ítems Finales Creados</h3>
+                        <div id="finalItemsList" class="items-list">
+                            <p class="empty-state">No hay ítems finales. Crea uno combinando una plantilla con una calidad.</p>
+                        </div>
+                    </div>
+
+                    <!-- Export/Import Section -->
+                    <div class="section export-import">
+                        <h3>Importar / Exportar</h3>
+                        <div class="button-group">
+                            <button class="btn btn-success" onclick="app.exportFinalItems()">📥 Exportar a XML</button>
+                            <button class="btn btn-info" onclick="document.getElementById('finalItemFile').click()">📤 Cargar XML</button>
+                            <input type="file" id="finalItemFile" accept=".xml" style="display:none;" onchange="app.importFinalItems(event)">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for notifications -->
+    <div id="notificationModal" class="modal">
+        <div class="modal-content">
+            <p id="notificationText"></p>
+            <button class="btn btn-primary" onclick="app.closeNotification()">OK</button>
+        </div>
+    </div>
+
+    <!-- Modal for viewing/editing XML -->
+    <div id="xmlModal" class="modal">
+        <div class="modal-content modal-large">
+            <button class="modal-close" onclick="app.closeXmlModal()">×</button>
+            <h3 id="xmlModalTitle">XML Content</h3>
+            <textarea id="xmlContent" class="xml-textarea"></textarea>
+            <div class="button-group">
+                <button class="btn btn-success" onclick="app.copyXmlToClipboard()">📋 Copiar al Portapapeles</button>
+                <button class="btn btn-primary" onclick="app.downloadXml()">💾 Descargar</button>
+                <button class="btn btn-secondary" onclick="app.closeXmlModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
